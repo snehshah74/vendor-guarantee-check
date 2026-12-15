@@ -1,0 +1,756 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vendor guarantee check</title>
+<style>
+@font-face{font-family:DMS;src:url(fonts/dm-sans-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:DMS;src:url(fonts/dm-sans-latin-500-normal.woff2) format("woff2");font-weight:500}
+@font-face{font-family:DMS;src:url(fonts/dm-sans-latin-700-normal.woff2) format("woff2");font-weight:700}
+@font-face{font-family:DMM;src:url(fonts/dm-mono-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:DMM;src:url(fonts/dm-mono-latin-500-normal.woff2) format("woff2");font-weight:500}
+:root{--bg:#13171C;--card:#1B2027;--ink:#E7EAED;--ink2:#A3ADB8;--ink3:#78838F;--line:#2C343D;--warn:#E9B44C;--bad:#EF6A5B;--ok:#6FB59A;--ui:DMS,system-ui,sans-serif;--mono:DMM,ui-monospace,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--ui)}
+button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:2px solid var(--warn);outline-offset:2px}
+.page{max-width:1240px;margin:0 auto;padding:24px 24px 56px}
+.top{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap;margin-bottom:18px}
+.title{margin:0;font:700 clamp(26px,3.4vw,38px)/1.05 var(--ui);letter-spacing:-.015em}.title small{display:block;font:400 15px/1.45 var(--ui);color:var(--ink2);letter-spacing:0;margin-top:6px;max-width:62ch}
+.nums{display:flex;gap:28px;flex-wrap:wrap;margin-left:auto}.nums div b{display:block;font:500 30px/1.05 var(--mono);letter-spacing:-.03em;font-variant-numeric:tabular-nums}.nums div b.r{color:var(--bad)}.nums div b.w{color:var(--warn)}.nums div span{font-size:13px;color:var(--ink2)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:18px}.card h2{margin:0 0 2px;font-size:20px;font-weight:700}.s{margin:0 0 12px;color:var(--ink2);font-size:14.5px}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}@media(max-width:960px){.cols{grid-template-columns:1fr}.page{padding:16px 14px 40px}}
+.cols>div{min-width:0}
+.hook{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:6px 0 12px}@media(max-width:640px){.hook{grid-template-columns:1fr}}
+.hook div{border:1px solid var(--line);border-radius:10px;padding:12px 14px}.hook .k{font-size:13px;color:var(--ink2)}.hook b{display:block;font:500 34px/1.1 var(--mono);letter-spacing:-.03em;margin:4px 0 2px}.hook .ven b{color:var(--ink2)}.hook .tg b{color:var(--ink2)}.hook .ck b{color:var(--bad)}.hook .ck{border-color:var(--bad)}.hook .ck.okk b{color:var(--ok)}.hook .ck.okk{border-color:var(--ok)}.hook i{font-style:normal;font:400 14px var(--mono);color:var(--ink2)}.hook .ck i{color:var(--bad)}.hook .ck.okk i{color:var(--ok)}
+.quote{margin:0 0 10px;color:var(--ink2);font-size:14.5px;border-left:2px solid var(--line);padding-left:10px}.quote .sec{font:500 12px var(--mono);color:var(--warn);margin-right:6px}
+.steps{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}.steps td{padding:7px 6px;border-top:1px solid var(--line);vertical-align:top}.steps td:first-child{color:var(--ink2);width:38%}
+.tt{width:100%;border-collapse:collapse;font-size:14px}.tt th{text-align:left;font:500 12.5px var(--ui);color:var(--ink3);padding:6px 6px;border-bottom:1px solid var(--ink3)}.tt td{padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:top}.tt .n{text-align:right;font:400 13px var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}.tt th.n{text-align:right;font-family:var(--ui)}.tt tr.tot td{font-weight:500}.tt td.q{color:var(--ink2);font-size:13px}
+.btn{height:38px;padding:0 14px;border-radius:8px;border:1px solid var(--ink2);background:transparent}.btn.pri{background:var(--warn);color:#1A1204;border-color:var(--warn);font-weight:700}.btn:disabled{opacity:.5}.btn.sm{height:30px;padding:0 10px;font-size:13px}
+.row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}input[type=text],input[type=password],input[type=date]{height:38px;border:1px solid var(--ink3);background:#11151A;border-radius:8px;padding:0 10px;min-width:0;flex:1 1 160px;color-scheme:dark}
+.agentmsg{display:none;margin-top:8px;background:#3A1E1B;color:#F6C3BC;padding:8px 12px;border-radius:8px;font-size:14.5px}
+#trace{list-style:none;margin:10px 0 0;padding:0;color:var(--ink2);font-size:14px}#trace li{padding:2px 0 2px 16px;position:relative}#trace li:before{content:"";position:absolute;left:2px;top:11px;width:6px;height:6px;background:var(--warn);border-radius:50%}
+textarea{width:100%;height:96px;border:1px solid var(--ink3);background:#11151A;border-radius:8px;padding:8px 10px;font:400 12.5px/1.45 var(--mono);color:var(--ink);resize:vertical}
+.lbl{font-size:13px;color:var(--ink2);margin:10px 0 4px;display:flex;justify-content:space-between;align-items:center;gap:8px}.lbl label{cursor:pointer;color:var(--warn);font-size:12.5px}.lbl input[type=file]{display:none}
+.v{font:700 11px/1 var(--mono);padding:3px 6px 2px;border-radius:3px;border:1px solid var(--ok);color:var(--ok);white-space:nowrap;text-transform:uppercase;letter-spacing:.03em}.v.b{border-color:var(--bad);color:var(--bad)}.v.w{border-color:var(--warn);color:var(--warn)}.v.g{border-color:var(--ink3);color:var(--ink2)}
+.gu{padding:12px 0;border-top:1px solid var(--line)}.gu:first-child{border-top:0;padding-top:2px}.gu h3{margin:0 0 6px;font-size:16.5px;font-weight:700;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.gu h3 .sec{font:500 12px var(--mono);color:var(--warn)}
+.fg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}@media(max-width:640px){.fg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fg div{border:1px solid var(--line);border-radius:8px;padding:6px 10px}.fg span{display:block;font-size:12px;color:var(--ink3)}.fg b{font:500 17px var(--mono)}.fg b.r{color:var(--bad)}.fg b.g{color:var(--ok)}
+.how{font-size:14px;color:var(--ink2);margin:4px 0 0}.how.ex{color:var(--warn)}
+.ql{margin:0;padding-left:20px}.ql li{margin:5px 0;font-size:14.5px}.m{color:var(--ink3);font-size:12.5px;margin-left:4px}
+.scroll{overflow-x:auto}.mode{color:var(--ink2);font-size:13.5px;margin:8px 0 0}
+details.conn{margin-top:10px;color:var(--ink2);font-size:14px}details.conn summary{cursor:pointer;margin-bottom:8px}
+pre.brief{white-space:pre-wrap;font:400 14px/1.55 var(--ui);margin:0 0 8px;color:var(--ink)}
+</style></head><body><div class="page">
+<div class="top"><h1 class="title">Vendor guarantee check<small class="lede">Before a benefits vendor's renewal, this reads the performance guarantees in its contract and checks each one against your own claims and eligibility data, the way the contract says to measure it. Code computes every result; the agent only reads the contract and the vendor's reconciliation, and every term it reads cites the contract word for word.</small></h1><div class="nums" id="nums"></div></div>
+
+<div class="card"><h2 id="hookh">The guarantee the vendor leads with</h2><p class="quote" id="hookq"></p><div class="hook" id="hook"></div><p class="s" id="hooks" style="margin-bottom:4px"></p>
+ <table class="steps" id="steps"></table></div>
+
+<div class="cols"><div>
+ <div class="card"><h2>Guarantee by guarantee</h2><p class="s">Each guarantee as the contract defines it, computed from the claims, eligibility and participation files, next to what the vendor reports.</p><div id="gus"></div><div class="row2" style="margin-top:8px"><button class="btn" id="dlg">Download guarantees CSV</button></div></div>
+ <div class="card"><h2>Fees at risk</h2><p class="s" id="frs"></p><div class="scroll"><table class="tt" id="fr"></table></div></div>
+ <div class="card"><h2>What the data files show</h2><p class="s">Rows the contract's definitions leave out, found in code.</p><ul class="ql" id="iss"></ul></div>
+ <div class="card"><h2>Terms read from the contract</h2><p class="s">Every term the checks used, with the contract language it came from.</p><div class="scroll"><table class="tt" id="terms"></table></div><div class="row2" style="margin-top:8px"><button class="btn" id="dlt">Download terms CSV</button></div></div>
+ </div><div>
+ <div class="card"><h2>The files</h2><p class="s">Columns are matched by their usual names: member_id, employee_id, relationship, coverage_start, coverage_end for eligibility; member_id, service_date, paid_date, dx_category, procedure_group, paid_amount for claims; member_id, enrolled_on and a sessions column for the vendor's participation file.</p>
+  <div class="lbl"><span>Contract (fees and performance guarantees)</span><label>Open a file<input type="file" data-for="contract" accept=".txt,.md"></label></div><textarea id="contract" spellcheck="false"></textarea>
+  <div class="lbl"><span>Vendor's annual reconciliation</span><label>Open a file<input type="file" data-for="scorecard" accept=".txt,.md"></label></div><textarea id="scorecard" spellcheck="false"></textarea>
+  <div class="lbl"><span>Eligibility (CSV)</span><label>Open a file<input type="file" data-for="eligibility" accept=".csv,.txt"></label></div><textarea id="eligibility" spellcheck="false"></textarea>
+  <div class="lbl"><span>Claims (CSV)</span><label>Open a file<input type="file" data-for="claims" accept=".csv,.txt"></label></div><textarea id="claims" spellcheck="false"></textarea>
+  <div class="lbl"><span>Vendor participation file (CSV)</span><label>Open a file<input type="file" data-for="participation" accept=".csv,.txt"></label></div><textarea id="participation" spellcheck="false"></textarea>
+  <div class="lbl"><span>Reconciliation received on</span></div><div class="row2"><input type="date" id="received"></div>
+  <div class="row2" style="margin-top:10px"><input type="password" id="code" placeholder="Access code" aria-label="Access code" autocomplete="off" style="display:none"><button class="btn pri" id="run">Check the guarantees</button><button class="btn" id="reset">Use the sample</button></div>
+  <div class="agentmsg" id="amsg"></div><p class="mode" id="mode"></p><ul id="trace"></ul>
+  <details class="conn"><summary>Connect an agent backend</summary><div class="row2"><input type="text" id="apiurl" placeholder="https://your-worker.workers.dev" aria-label="Backend address"><button class="btn" id="conbtn">Connect</button></div></details></div>
+ <div class="card"><h2>Renewal brief</h2><p class="s">Written by code from the checked figures, ready to paste into the renewal deck.</p><pre class="brief" id="brief"></pre><div class="row2"><button class="btn" id="cpb">Copy brief</button></div></div>
+ <div class="card"><h2>Questions for the vendor</h2><p class="s">One per missed guarantee and data issue, then the agent's notes on the contract.</p><ol class="ql" id="qs"></ol><div class="row2" style="margin-top:8px"><button class="btn" id="cpq">Copy questions</button></div></div>
+ <div class="card"><h2>What the agent could not back up</h2><p class="s">A term whose quote is not in the contract word for word, a figure that is not inside its quote, or a surgery no claim carries is rejected here and left out.</p><ul class="ql" id="rej"></ul></div>
+ </div></div>
+<script src="config.js"></script>
+<script>
+const SAMPLE=(function(){const module={exports:{}};const exports=module.exports;'use strict';
+// The made-up demo. Harbor Lane Foods (an invented employer) pays Tallgrass Motion (an invented virtual MSK program)
+// $6.40 per employee per month, with four performance guarantees and 20% of fees at risk. Five inputs, as a benefits
+// team would have them when the vendor's annual reconciliation arrives:
+//   CONTRACT      the fees and performance guarantee exhibits of the services agreement
+//   SCORECARD     the vendor's annual reconciliation: every guarantee "met", a 3.4x return
+//   ELIGIBILITY   medical plan eligibility, one row per member per coverage span
+//   CLAIMS        medical claims for the baseline and measurement years, as the TPA exports them
+//   PARTICIPATION the vendor's member file: enrollment date and sessions in the first 60 days
+// Everything is generated from a fixed seed, so the files and the numbers never change. All names are invented.
+
+const RECEIVED_ON = '2026-11-20';
+
+function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const R = rng(20261215);
+const int = (a, b) => a + Math.floor(R() * (b - a + 1));
+const pad = n => String(n).padStart(2, '0');
+const mi = s => +s.slice(0, 4) * 12 + (+s.slice(5, 7) - 1);                    // month index of an ISO date
+const mstart = i => Math.floor(i / 12) + '-' + pad(i % 12 + 1) + '-01';
+const mend = i => { const d = new Date(Date.UTC(Math.floor(i / 12), i % 12 + 1, 0)); return d.toISOString().slice(0, 10); };
+const addDays = (s, n) => new Date(Date.parse(s + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+const dayBetween = (a, b) => addDays(a, int(0, Math.max(0, Math.round((Date.parse(b) - Date.parse(a)) / 864e5))));
+const BASE = ['2024-07-01', '2025-06-30'], MEAS = ['2025-07-01', '2026-06-30'];
+
+// ---------- eligibility
+const members = [], ELIG = [['member_id', 'employee_id', 'relationship', 'coverage_start', 'coverage_end']];
+let mid = 10001;
+for (let e = 1; e <= 1500; e++) {
+  const eid = 'E' + (20000 + e); let s = mi(BASE[0]), end = null;
+  if (R() < 0.11) s += int(1, 21);
+  if (R() < 0.11) { const t = int(Math.max(s + 2, mi(BASE[0]) + 2), mi('2026-05-01')); end = t; }
+  const fam = [['EE', true]]; if (R() < 0.45) fam.push(['SP', true]); const kids = R() < 0.5 ? 0 : R() < 0.4 ? 1 : R() < 0.67 ? 2 : 3; for (let k = 0; k < kids; k++) fam.push(['CH', false]);
+  for (const [rel, adult] of fam) {
+    const m = { id: 'M' + mid++, eid, rel, adult, s: mstart(s), e: end == null ? null : mend(end) };
+    members.push(m); ELIG.push([m.id, eid, rel, m.s, m.e || '']);
+  }
+}
+const covered = (m, d) => m.s <= d && (!m.e || m.e >= d);
+const spanIn = (m, a, b) => { const s = m.s > a ? m.s : a, e = m.e && m.e < b ? m.e : b; return s <= e ? [s, e] : null; };
+
+// ---------- claims
+const PROC = { 'office visit': [145, 260], 'physical therapy visit': [95, 160], 'chiropractic visit': [60, 95], 'MRI': [900, 1600], 'injection': [450, 900],
+  'spinal fusion': [54000, 66000], 'knee replacement': [33000, 41000], 'hip replacement': [36000, 44000], 'knee arthroscopy': [9500, 13500], 'shoulder repair': [15500, 21000],
+  'carpal tunnel release': [3600, 4800], 'inpatient complication': [18000, 26000], 'lab': [40, 180], 'emergency visit': [900, 2400] };
+const SURG = ['spinal fusion', 'knee replacement', 'hip replacement', 'knee arthroscopy', 'shoulder repair'], SW = [0.18, 0.2, 0.14, 0.3, 0.18];
+const surgType = () => { let r = R(), i = 0; while (i < SW.length - 1 && r > SW[i]) r -= SW[i++]; return SURG[i]; };
+const claims = [];
+const amt = g => { const [a, b] = PROC[g]; return Math.round((a + R() * (b - a)) * 100) / 100; };
+function claim(m, date, g, dx, late) { const paid = addDays(date, late ? int(150, 230) : int(12, 70)); claims.push({ m: m.id, date, paid, dx: dx || 'Musculoskeletal', g, amt: amt(g) }); }
+// Ordinary MSK care in a window: visits, therapy, sometimes imaging, an injection or a chiropractor.
+function care(m, a, b, scale) {
+  if (b < a) return; scale *= Math.min(1, (Date.parse(b) - Date.parse(a) + 864e5) / (365 * 864e5));
+  const n = (k) => Math.max(0, Math.round(k * scale + (R() - 0.5)));
+  for (let i = n(int(1, 3)); i > 0; i--) claim(m, dayBetween(a, b), 'office visit');
+  for (let i = n(int(0, 9)); i > 0; i--) claim(m, dayBetween(a, b), 'physical therapy visit');
+  if (R() < 0.3 * scale) claim(m, dayBetween(a, b), 'MRI');
+  if (R() < 0.16 * scale) claim(m, dayBetween(a, b), 'injection');
+  if (R() < 0.1 * scale) for (let i = int(2, 6); i > 0; i--) claim(m, dayBetween(a, b), 'chiropractic visit');
+}
+const adults = members.filter(m => m.adult);
+// Baseline year: about one adult in five and one child in 25 has MSK care. 40 surgeries among them.
+const baseMSK = [];
+for (const m of members) { const w = spanIn(m, BASE[0], BASE[1]); if (!w) continue; if (R() < (m.adult ? 0.21 : 0.04)) { baseMSK.push(m); care(m, w[0], w[1], 1); } }
+const baseSurg = [];
+for (let i = 0, done = new Set(); i < 40;) { const m = baseMSK[int(0, baseMSK.length - 1)]; if (!m.adult || done.has(m.id)) continue; done.add(m.id); baseSurg.push(m); const w = spanIn(m, BASE[0], BASE[1]); claim(m, dayBetween(w[0], w[1]), surgType()); i++; }
+// A few baseline claims paid long after the period, and some non-MSK claims, as a real export would have.
+for (let i = 0; i < 9; i++) { const m = baseMSK[int(0, baseMSK.length - 1)], w = spanIn(m, BASE[0], BASE[1]); claim(m, dayBetween(w[0], w[1]), i < 3 ? 'MRI' : 'physical therapy visit', null, true); }
+for (let i = 0; i < 220; i++) { const m = members[int(0, members.length - 1)], w = spanIn(m, BASE[0], MEAS[1]); if (!w) continue; claim(m, dayBetween(w[0], w[1]), ['office visit', 'lab', 'emergency visit'][int(0, 2)], 'Other'); }
+// Carpal tunnel release is MSK but not one of the contract's MSK Surgeries.
+for (let i = 0; i < 6; i++) { const m = baseMSK[int(0, baseMSK.length - 1)], w = spanIn(m, BASE[0], MEAS[1]); claim(m, dayBetween(w[0], w[1]), 'carpal tunnel release'); }
+
+// ---------- the vendor's participation file
+const PART = [['member_id', 'enrolled_on', 'sessions_first_60_days', 'last_activity']];
+const part = [], chosen = new Set();
+const enrollDate = () => { const k = Math.min(11, Math.floor(Math.pow(R(), 1.4) * 12)); return addDays(mstart(mi(MEAS[0]) + k), int(0, 27)); };
+while (part.length < 319) {
+  // People who had surgery in the baseline year often enroll for rehab afterwards.
+  const fromBase = R() < 0.6, pool = fromBase ? (R() < 0.3 ? baseSurg : baseMSK.filter(m => m.adult)) : adults, m = pool[int(0, pool.length - 1)];
+  if (chosen.has(m.id)) continue; const d = enrollDate(); if (!covered(m, d)) continue;
+  chosen.add(m.id); const engaged = R() < 0.62; part.push({ m, d, engaged, sessions: engaged ? int(4, 26) : int(0, 3) });
+}
+// Rows the vendor counts that the contract does not: members whose coverage ended before they enrolled, and IDs not on the plan.
+const termed = adults.filter(m => m.e && m.e >= MEAS[0] && m.e < '2026-05-01' && !chosen.has(m.id));
+for (let i = 0; i < 12; i++) { const m = termed[i * 3 % termed.length]; chosen.add(m.id); part.push({ m, d: addDays(m.e, int(10, 40)), engaged: false, sessions: int(1, 14), ghost: true }); }
+for (let i = 0; i < 10; i++) part.push({ m: { id: 'M' + (19100 + i * 7) }, d: enrollDate(), engaged: false, sessions: int(2, 12), ghost: true });
+// Engaged participants' care after enrollment: about two thirds of their usual claims. Fourteen MSK surgeries after enrollment,
+// two more before it (which do not count), and two high-cost claimants the savings measure leaves out.
+const eng = part.filter(p => p.engaged), measEnd = MEAS[1];
+for (const p of part) {
+  if (p.ghost) continue; const m = p.m, w = spanIn(m, MEAS[0], measEnd); if (!w) continue;
+  const prior = baseMSK.includes(m); if (!prior && R() > 0.4) continue;
+  if (w[0] < p.d) care(m, w[0], addDays(p.d, -1), prior ? 1 : 0.6);
+  care(m, p.d, w[1], (p.engaged ? 0.78 : 1) * (prior ? 1 : 0.6));
+}
+const surgeryAfter = eng.filter(p => p.d < '2026-04-01').slice(0, 40);
+for (let i = 0; i < 13; i++) { const p = surgeryAfter[i * 3 + 1]; claim(p.m, dayBetween(addDays(p.d, 20), spanIn(p.m, MEAS[0], measEnd)[1]), i % 3 ? (i % 2 ? 'knee arthroscopy' : 'shoulder repair') : surgType()); }
+for (let i = 0; i < 2; i++) { const p = eng.filter(x => x.d > '2025-10-15')[i * 5]; claim(p.m, dayBetween(MEAS[0], addDays(p.d, -3)), 'knee arthroscopy'); }
+{ const p = eng.filter(x => baseMSK.includes(x.m))[3], w = spanIn(p.m, BASE[0], BASE[1]); const d = dayBetween(w[0], w[1]); claim(p.m, d, 'spinal fusion'); claim(p.m, addDays(d, 9), 'inpatient complication'); claim(p.m, addDays(d, 30), 'inpatient complication'); }
+{ const p = surgeryAfter[2]; const d = addDays(p.d, 45); claim(p.m, d, 'spinal fusion'); claim(p.m, addDays(d, 6), 'inpatient complication'); claim(p.m, addDays(d, 21), 'inpatient complication'); }
+// Some measurement-year claims arrive after the three-month runout.
+for (let i = 0; i < 14; i++) { const p = eng[i * 9 % eng.length], w = spanIn(p.m, MEAS[0], measEnd); if (w && p.d < w[1]) claim(p.m, dayBetween(p.d, w[1]), i < 4 ? 'MRI' : 'physical therapy visit', null, true); }
+// Claims for people who are not on the eligibility file.
+for (let i = 0; i < 5; i++) claims.push({ m: 'M' + (19500 + i * 3), date: dayBetween(MEAS[0], measEnd), paid: '2026-07-15', dx: 'Musculoskeletal', g: 'physical therapy visit', amt: 120 + i * 7 });
+// Ordinary MSK care for the rest of the plan in the measurement year (it does not enter any guarantee).
+for (const m of baseMSK) { if (chosen.has(m.id)) continue; const w = spanIn(m, MEAS[0], measEnd); if (w && R() < 0.55) care(m, w[0], w[1], 0.9); }
+
+claims.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.m < b.m ? -1 : a.m > b.m ? 1 : 0);
+const CLAIMS_ROWS = [['claim_id', 'member_id', 'service_date', 'paid_date', 'dx_category', 'procedure_group', 'paid_amount']].concat(claims.map((c, i) => ['C' + (700001 + i), c.m, c.date, c.paid, c.dx, c.g, c.amt.toFixed(2)]));
+part.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : a.m.id < b.m.id ? -1 : 1);
+for (const p of part) PART.push([p.m.id, p.d, p.sessions, addDays(p.d, p.sessions ? int(p.sessions * 2, p.sessions * 6) : int(0, 3))]);
+const csv = rows => rows.map(r => r.join(',')).join('\n') + '\n';
+
+// ---------- what the vendor reports
+// The vendor counts every enrollment row and values surgeries participants say they avoided. Fees come from the plan's eligibility.
+let eeMonths = 0; for (const m of members) { if (m.rel !== 'EE') continue; const w = spanIn(m, MEAS[0], MEAS[1]); if (w) eeMonths += mi(w[1]) - mi(w[0]) + (w[0].slice(8) === '01' ? 1 : 0); }
+let memMonths = 0; for (const m of members) { const w = spanIn(m, MEAS[0], MEAS[1]); if (w) memMonths += mi(w[1]) - mi(w[0]) + (w[0].slice(8) === '01' ? 1 : 0); }
+const FEES = Math.round(eeMonths * 6.40 * 100) / 100, fmt$ = v => '$' + Math.round(v).toLocaleString('en-US');
+const enrolledPct = (part.length / (memMonths / 12) * 100).toFixed(1);
+
+const CONTRACT = `SERVICES AGREEMENT: EXHIBITS B AND C (EXCERPT)
+Between Harbor Lane Foods, Inc. ("Employer") and Tallgrass Motion, Inc. ("Vendor"). Effective July 1, 2025.
+
+EXHIBIT B. FEES
+
+B.1 Program Fees. Employer shall pay Vendor $6.40 per Eligible Employee per month (PEPM), billed monthly on the eligibility file in effect on the first day of each month.
+
+B.2 No Other Fees. Vendor shall not bill Employer or members for enrollment, devices, coaching sessions or reporting.
+
+EXHIBIT C. PERFORMANCE GUARANTEES
+
+C.1 Definitions.
+(a) "Eligible Member" means an employee, spouse or dependent enrolled in Employer's medical plan on the first day of a month. "Eligible Employee" means an Eligible Member who is the employee.
+(b) "Baseline Period" means July 1, 2024 through June 30, 2025. "Measurement Period" means July 1, 2025 through June 30, 2026.
+(c) "MSK Claims" means medical claims with a primary diagnosis in the musculoskeletal category, incurred during a period and paid within three (3) months after the end of that period.
+(d) "Engaged Participant" means an Eligible Member who enrolls in the Program during the Measurement Period and completes at least four (4) exercise sessions within sixty (60) days of enrollment.
+(e) "MSK Surgery" means a spinal fusion, knee replacement, hip replacement, knee arthroscopy or shoulder repair.
+(f) "High-Cost Claimant" means a member whose MSK Claims exceed $75,000 in either the Baseline Period or the Measurement Period. High-Cost Claimants are excluded from the measurement in Section C.4.
+
+C.2 Engagement Guarantee. Vendor guarantees that the number of Engaged Participants will equal at least five percent (5%) of the average number of Eligible Members during the Measurement Period. Twenty percent (20%) of the Fees at Risk apply to this guarantee.
+
+C.3 Surgery Reduction Guarantee. Vendor guarantees that the rate of MSK Surgery per 1,000 Engaged Participants, counting surgeries on or after each participant's enrollment date during the Measurement Period, will be at least twenty-five percent (25%) lower than the rate of MSK Surgery per 1,000 members with an MSK Claim in the Baseline Period. Thirty percent (30%) of the Fees at Risk apply to this guarantee.
+
+C.4 Savings Guarantee. Vendor guarantees Net Savings of at least two times (2.0x) the Program Fees paid for the Measurement Period. Net Savings means the Engaged Participants' MSK Claims per member per month in the Baseline Period, increased by a trend factor of five percent (5%), minus their MSK Claims per member per month in the Measurement Period beginning with the first full calendar month after enrollment, multiplied by those participant months. Forty percent (40%) of the Fees at Risk apply to this guarantee.
+
+C.5 Member Satisfaction Guarantee. Vendor guarantees a Net Promoter Score of at least 50 among Engaged Participants, measured by Vendor's survey with at least 100 responses. Ten percent (10%) of the Fees at Risk apply to this guarantee.
+
+C.6 Fees at Risk. Vendor places twenty percent (20%) of the Program Fees paid for the Measurement Period at risk. For each guarantee not met, Vendor shall refund the share of the Fees at Risk stated for that guarantee within sixty (60) days after the Annual Reconciliation.
+
+C.7 Reconciliation. Vendor shall deliver an Annual Reconciliation within one hundred twenty (120) days after the end of the claims runout. All measurements shall use Employer's claims and eligibility data, not member self-reported outcomes. Employer may dispute the Annual Reconciliation by written notice within ninety (90) days after receiving it.`;
+
+const SCORECARD = `Tallgrass Motion: Annual Reconciliation for Harbor Lane Foods
+Measurement Period July 1, 2025 to June 30, 2026. Delivered November 20, 2026.
+
+Engagement: ${part.length} members enrolled, ${enrolledPct}% of eligible members. Guarantee met.
+Surgery reduction: participants avoided 31 surgeries, a 42% reduction in the surgery rate. Guarantee met.
+Savings: ${fmt$(FEES * 3.4)} in avoided MSK costs, a 3.4x return on program fees of ${fmt$(FEES)}. Guarantee met.
+Member satisfaction: Net Promoter Score of 71. Guarantee met.
+
+Avoided surgeries are counted from what participants reported at program exit and valued at the national average cost of each procedure. All four performance guarantees were met, and no fees at risk are owed.`;
+
+// The stored reading of the sample contract and scorecard, used when no model key is set. Every figure and quote in it
+// is checked against the text the same way an agent's reading is.
+const q = s => s;
+const READING = {
+  periods: {
+    baseline: { start: 'July 1, 2024', end: 'June 30, 2025', quote: q('"Baseline Period" means July 1, 2024 through June 30, 2025.') },
+    measurement: { start: 'July 1, 2025', end: 'June 30, 2026', quote: q('"Measurement Period" means July 1, 2025 through June 30, 2026.') },
+  },
+  runout: { stated: 'three (3) months', quote: 'paid within three (3) months after the end of that period' },
+  fees: { pepm: '$6.40', section: 'B.1', quote: 'Employer shall pay Vendor $6.40 per Eligible Employee per month (PEPM)' },
+  at_risk: { stated: 'twenty percent (20%)', section: 'C.6', quote: 'Vendor places twenty percent (20%) of the Program Fees paid for the Measurement Period at risk.' },
+  dispute: { stated: 'ninety (90) days', section: 'C.7', quote: 'Employer may dispute the Annual Reconciliation by written notice within ninety (90) days after receiving it.' },
+  guarantees: [
+    { id: 'G1', name: 'Engagement', section: 'C.2', metric: 'engagement_rate', target: 'five percent (5%)', at_risk_share: 'Twenty percent (20%)',
+      quote: 'Vendor guarantees that the number of Engaged Participants will equal at least five percent (5%) of the average number of Eligible Members during the Measurement Period. Twenty percent (20%) of the Fees at Risk apply to this guarantee.',
+      params: { min_sessions: { stated: 'four (4)', quote: 'completes at least four (4) exercise sessions within sixty (60) days of enrollment' }, window_days: { stated: 'sixty (60)', quote: 'completes at least four (4) exercise sessions within sixty (60) days of enrollment' } } },
+    { id: 'G2', name: 'Surgery reduction', section: 'C.3', metric: 'surgery_reduction', target: 'twenty-five percent (25%)', at_risk_share: 'Thirty percent (30%)',
+      quote: 'will be at least twenty-five percent (25%) lower than the rate of MSK Surgery per 1,000 members with an MSK Claim in the Baseline Period. Thirty percent (30%) of the Fees at Risk apply to this guarantee.',
+      params: { surgery_groups: { groups: ['spinal fusion', 'knee replacement', 'hip replacement', 'knee arthroscopy', 'shoulder repair'], quote: '"MSK Surgery" means a spinal fusion, knee replacement, hip replacement, knee arthroscopy or shoulder repair.' } } },
+    { id: 'G3', name: 'Savings', section: 'C.4', metric: 'savings_multiple', target: 'two times (2.0x)', at_risk_share: 'Forty percent (40%)',
+      quote: 'Vendor guarantees Net Savings of at least two times (2.0x) the Program Fees paid for the Measurement Period.',
+      params: { trend: { stated: 'five percent (5%)', quote: 'increased by a trend factor of five percent (5%)' }, hcc_threshold: { stated: '$75,000', quote: 'a member whose MSK Claims exceed $75,000 in either the Baseline Period or the Measurement Period' } } },
+    { id: 'G4', name: 'Member satisfaction', section: 'C.5', metric: 'satisfaction', target: '50', at_risk_share: 'Ten percent (10%)',
+      quote: 'Vendor guarantees a Net Promoter Score of at least 50 among Engaged Participants, measured by Vendor\'s survey with at least 100 responses. Ten percent (10%) of the Fees at Risk apply to this guarantee.', params: {} },
+  ],
+  vendor_claims: [
+    { guarantee: 'G1', stated: enrolledPct + '%', says_met: true, quote: 'Engagement: ' + part.length + ' members enrolled, ' + enrolledPct + '% of eligible members. Guarantee met.' },
+    { guarantee: 'G2', stated: '42%', says_met: true, quote: 'Surgery reduction: participants avoided 31 surgeries, a 42% reduction in the surgery rate. Guarantee met.' },
+    { guarantee: 'G3', stated: '3.4x', says_met: true, quote: 'a 3.4x return on program fees of ' + fmt$(FEES) + '. Guarantee met.' },
+    { guarantee: 'G4', stated: '71', says_met: true, quote: 'Member satisfaction: Net Promoter Score of 71. Guarantee met.' },
+  ],
+  questions: [
+    { question: 'The reconciliation values surgeries that participants said they avoided, but Section C.7 says every measurement uses our claims and eligibility data, not member self-reported outcomes. Please redo the surgery and savings measures on claims.', section: 'C.7' },
+    { question: 'Please send the satisfaction survey behind the score of 71: the question asked, who was surveyed and how many responses came back. Section C.5 needs at least 100.', section: 'C.5' },
+  ],
+  summary: 'On our claims and eligibility data, Tallgrass met the engagement guarantee and missed the surgery and savings guarantees, so part of the fees at risk is owed back; the satisfaction score cannot be checked from claims.',
+};
+
+module.exports = { CONTRACT, SCORECARD, ELIGIBILITY: csv(ELIG), CLAIMS: csv(CLAIMS_ROWS), PARTICIPATION: csv(PART), RECEIVED_ON, READING, FEES };
+
+;return module.exports})();
+const DOMAIN=(function(){const module={exports:{}};const exports=module.exports;const require=function(){return SAMPLE};'use strict';
+// The checks. Code does every number: it reads the eligibility, claims and participation files, applies the contract's
+// terms as the reading gives them, and computes each guarantee's actual result, the verdict, the fees at risk and the
+// refund. A reading (from the agent, the stored sample reading or the pattern reader) only says what the contract's
+// terms are, and every term must quote the contract word for word and carry its figure inside that quote, or it is
+// rejected here before any number uses it.
+const S = require('./sample');
+
+// ---------- small helpers
+const pad = n => String(n).padStart(2, '0');
+const norm = s => String(s == null ? '' : s).replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[‐-―]/g, '-').replace(/\s+/g, ' ').trim().toLowerCase();
+const r2 = v => Math.round(v * 100) / 100;
+const fmt$ = v => v == null || isNaN(v) ? 'n/a' : (v < 0 ? '-$' : '$') + Math.abs(Math.round(v)).toLocaleString('en-US');
+const fmtPct = (v, d) => v == null || isNaN(v) ? 'n/a' : (v * 100).toFixed(d == null ? 1 : d) + '%';
+const fmtX = v => v == null || isNaN(v) ? 'n/a' : v.toFixed(2) + 'x';
+// A stated figure in short form: "five percent (5%)" becomes "5%", "two times (2.0x)" becomes "2.0x".
+const short = f => !f ? '' : f.unit === '%' ? +(f.value * 100).toFixed(2) + '%' : f.unit === 'x' ? f.value.toFixed(1) + 'x' : f.unit === '$' ? fmt$(f.value) : String(f.value);
+const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+const mi = s => +s.slice(0, 4) * 12 + (+s.slice(5, 7) - 1);
+const mstart = i => Math.floor(i / 12) + '-' + pad(i % 12 + 1) + '-01';
+const addDays = (s, n) => new Date(Date.parse(s + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+const addMonthsEnd = (s, n) => { const i = mi(s) + n; return new Date(Date.UTC(Math.floor(i / 12), i % 12 + 1, 0)).toISOString().slice(0, 10); };
+const daysBetween = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5);
+function fmtDate(iso) { if (!iso) return ''; const m = MONTHS[+iso.slice(5, 7) - 1]; return m[0].toUpperCase() + m.slice(1) + ' ' + (+iso.slice(8, 10)) + ', ' + iso.slice(0, 4); }
+
+function isoDate(s) {
+  s = String(s == null ? '' : s).trim(); if (!s) return null; let m;
+  if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return m[1] + '-' + pad(m[2]) + '-' + pad(m[3]);
+  if ((m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/))) return (m[3].length === 2 ? '20' + m[3] : m[3]) + '-' + pad(m[1]) + '-' + pad(m[2]);
+  if ((m = s.match(/^([A-Za-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})$/))) { const k = MONTHS.findIndex(x => x.startsWith(m[1].toLowerCase().slice(0, 3))); if (k >= 0) return m[3] + '-' + pad(k + 1) + '-' + pad(m[2]); }
+  if ((m = s.match(/^(\d{1,2})\s+([A-Za-z]{3,9})\.?\s+(\d{4})$/))) { const k = MONTHS.findIndex(x => x.startsWith(m[2].toLowerCase().slice(0, 3))); if (k >= 0) return m[3] + '-' + pad(k + 1) + '-' + pad(m[1]); }
+  return null;
+}
+function money(s) { s = String(s == null ? '' : s).trim(); if (!s) return null; const neg = /^\(.*\)$/.test(s) || /^-/.test(s.replace(/[$\s]/g, '')); const v = parseFloat(s.replace(/[^0-9.]/g, '')); return isNaN(v) ? null : neg ? -v : v; }
+
+function parseCSV(text) {
+  const rows = []; let row = [], f = '', q = false; text = String(text || '').replace(/^﻿/, '');
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true; else if (c === ',' || c === '\t') { row.push(f); f = ''; } else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; } else f += c;
+  }
+  if (f !== '' || row.length) { row.push(f); rows.push(row); }
+  return rows.filter(r => r.some(x => String(x).trim() !== ''));
+}
+const key = h => String(h).trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+function table(text, want) {
+  const rows = parseCSV(text); if (rows.length < 2) return { error: 'empty' };
+  const head = rows[0].map(key), col = {};
+  for (const [k, names] of Object.entries(want)) { const i = head.findIndex(h => names.includes(h)); if (i >= 0) col[k] = i; }
+  return { head, col, rows: rows.slice(1) };
+}
+const ELIG_COLS = { member: ['member_id', 'member', 'memberid', 'mbr_id', 'patient_id'], employee: ['employee_id', 'subscriber_id', 'emp_id', 'subscriber'], rel: ['relationship', 'rel', 'relation', 'member_type', 'relationship_code'], start: ['coverage_start', 'start', 'start_date', 'effective_date', 'eff_date', 'coverage_effective'], end: ['coverage_end', 'end', 'end_date', 'term_date', 'termination_date', 'coverage_term'] };
+const CLAIM_COLS = { id: ['claim_id', 'claim', 'claim_number', 'id'], member: ['member_id', 'member', 'memberid', 'mbr_id', 'patient_id'], date: ['service_date', 'date_of_service', 'dos', 'incurred_date', 'from_date', 'service_from'], paid_date: ['paid_date', 'check_date', 'payment_date', 'processed_date'], dx: ['dx_category', 'diagnosis_category', 'category', 'dx_group', 'diagnosis_group', 'condition_category'], group: ['procedure_group', 'procedure', 'service', 'service_category', 'procedure_category', 'service_type'], amount: ['paid_amount', 'paid', 'plan_paid', 'amount_paid', 'net_paid', 'paid_amt'] };
+const PART_COLS = { member: ['member_id', 'member', 'memberid', 'mbr_id', 'participant_member_id'], enrolled: ['enrolled_on', 'enrollment_date', 'enrolled', 'enroll_date', 'enrolled_date', 'start_date'] };
+const isEE = r => /^(ee|e|employee|subscriber|self|emp|primary)$/i.test(String(r || '').trim());
+const isMSK = d => /musc|msk|ortho/i.test(String(d || ''));
+
+// ---------- reading the inputs
+const FIELDS = ['contract', 'scorecard', 'eligibility', 'claims', 'participation'];
+const SAMPLE_IN = () => ({ contract: S.CONTRACT, scorecard: S.SCORECARD, eligibility: S.ELIGIBILITY, claims: S.CLAIMS, participation: S.PARTICIPATION, received_on: S.RECEIVED_ON });
+const clean = s => String(s == null ? '' : s).replace(/\r\n?/g, '\n').trim();
+
+function prepare(body) {
+  body = body || {};
+  const empty = !FIELDS.some(k => clean(body[k]));
+  const src = empty ? Object.assign(SAMPLE_IN(), { as_of: body.as_of }) : body;
+  const isSample = FIELDS.every(k => clean(src[k]) === clean(SAMPLE_IN()[k]));
+  if (!clean(src.contract)) return { error: 'Paste the contract text with the performance guarantees.' };
+  const warnings = [];
+
+  const et = table(src.eligibility, ELIG_COLS);
+  if (et.error || et.col.member == null || et.col.start == null) return { error: 'The eligibility file needs at least member_id and coverage_start columns.' };
+  const members = new Map(); let badElig = 0;
+  for (const r of et.rows) {
+    const id = String(r[et.col.member] || '').trim(), s = isoDate(r[et.col.start]), e = et.col.end != null ? isoDate(r[et.col.end]) : null;
+    if (!id || !s) { badElig++; continue; }
+    const m = members.get(id) || { id, emp: et.col.employee != null ? String(r[et.col.employee] || '').trim() : '', rel: et.col.rel != null ? String(r[et.col.rel] || '').trim() : '', spans: [] };
+    m.spans.push([s, e]); members.set(id, m);
+  }
+  if (badElig) warnings.push(badElig + ' eligibility row' + (badElig > 1 ? 's' : '') + ' had no member ID or start date and were left out.');
+  const hasRel = et.col.rel != null;
+
+  const ct = table(src.claims, CLAIM_COLS);
+  if (ct.error || ['member', 'date', 'amount'].some(k => ct.col[k] == null)) return { error: 'The claims file needs member_id, service_date and paid_amount columns (paid_date, dx_category and procedure_group are used when present).' };
+  const claims = []; let badClaims = 0;
+  ct.rows.forEach((r, i) => {
+    const date = isoDate(r[ct.col.date]), amt = money(r[ct.col.amount]);
+    if (!date || amt == null) { badClaims++; return; }
+    claims.push({ id: ct.col.id != null ? String(r[ct.col.id]).trim() : 'row ' + (i + 2), member: String(r[ct.col.member] || '').trim(), date, paid: ct.col.paid_date != null ? isoDate(r[ct.col.paid_date]) : null,
+      dx: ct.col.dx != null ? String(r[ct.col.dx] || '').trim() : 'Musculoskeletal', group: ct.col.group != null ? String(r[ct.col.group] || '').trim() : '', amount: amt });
+  });
+  if (badClaims) warnings.push(badClaims + ' claim row' + (badClaims > 1 ? 's' : '') + ' had no service date or amount and were left out.');
+  if (ct.col.dx == null) warnings.push('The claims file has no diagnosis category column, so every claim was treated as an MSK claim.');
+  if (ct.col.paid_date == null) warnings.push('The claims file has no paid date column, so the runout window could not be applied.');
+
+  let participants = [], sessionsWindow = null, sessionsCol = null;
+  if (clean(src.participation)) {
+    const pt = table(src.participation, PART_COLS);
+    if (pt.error || pt.col.member == null || pt.col.enrolled == null) return { error: 'The participation file needs member_id and enrolled_on columns.' };
+    sessionsCol = pt.head.findIndex(h => /^sessions?(_completed)?(_first|_in_first|_within)?_\d+_days?$/.test(h));
+    if (sessionsCol < 0) sessionsCol = pt.head.findIndex(h => /^sessions?(_completed)?$/.test(h)); else sessionsWindow = +pt.head[sessionsCol].match(/(\d+)/)[1];
+    if (sessionsCol < 0) sessionsCol = null;
+    participants = pt.rows.map(r => ({ member: String(r[pt.col.member] || '').trim(), enrolled: isoDate(r[pt.col.enrolled]), sessions: sessionsCol != null ? money(r[sessionsCol]) : null })).filter(p => p.member && p.enrolled);
+  }
+
+  const contract = clean(src.contract), scorecard = clean(src.scorecard);
+  const paras = []; contract.split(/\n/).forEach(l => { l = l.trim(); if (!l) return; const m = l.match(/^((?:[A-Z]{1,2}\.)?\d+(?:\.\d+)*\.?|\([a-z]\)|Section\s+[\w.]+)\s/); paras.push({ n: paras.length + 1, label: m ? m[1].replace(/\.$/, '') : '', text: l }); });
+  const sentences = scorecard ? scorecard.split(/\n+/).map(s => s.trim()).filter(Boolean).flatMap(l => l.split(/(?<=[.!?])\s+(?=[A-Z])/)).map((t, i) => ({ n: i + 1, text: t })) : [];
+  const asOf = isoDate(src.as_of) || new Date().toISOString().slice(0, 10);
+  return { ctx: { contract, contractN: norm(contract), paras, scorecard, scorecardN: norm(scorecard), sentences, members, hasRel, claims, participants, sessionsWindow, hasSessions: sessionsCol != null,
+    groups: [...new Set(claims.map(c => c.group).filter(Boolean))], receivedOn: isoDate(src.received_on), asOf, isSample, warnings } };
+}
+
+// ---------- reading a stated figure
+const WORDS = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, fifteen: 15, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 100 };
+function parseStated(s) {
+  s = String(s == null ? '' : s).trim(); if (!s) return null;
+  const par = s.match(/\(([^)]*\d[^)]*)\)/); const t = par ? par[1] : s;
+  let m = t.match(/(-?\$?\s?-?[\d,]*\.?\d+)\s*(?:(k|m|thousand|million)(?![a-z]))?\s*(%|percent|x|times|days?|months?|points?)?/i);
+  if (!m) { const w = norm(s).split(/[\s-]+/).map(x => WORDS[x]).filter(x => x != null); if (!w.length) return null; const v = w.reduce((a, b) => b === 100 ? (a || 1) * 100 : a + b, 0); const u = /percent/i.test(s) ? '%' : /times/i.test(s) ? 'x' : /day/i.test(s) ? 'days' : /month/i.test(s) ? 'months' : 'n'; return { value: u === '%' ? v / 100 : v, unit: u }; }
+  let v = parseFloat(m[1].replace(/[$,\s]/g, '')); const mult = (m[2] || '').toLowerCase(); if (mult === 'k' || mult === 'thousand') v *= 1e3; if (mult === 'm' || mult === 'million') v *= 1e6;
+  const after = (m[3] || '').toLowerCase() || (/percent/i.test(s) ? '%' : /\btimes\b/i.test(s) ? 'x' : /\bdays?\b/i.test(s) ? 'days' : /\bmonths?\b/i.test(s) ? 'months' : '');
+  if (/\$/.test(m[1])) return { value: v, unit: '$' };
+  if (after === '%' || after === 'percent') return { value: v / 100, unit: '%' };
+  if (after === 'x' || after === 'times') return { value: v, unit: 'x' };
+  if (/^day/.test(after)) return { value: v, unit: 'days' };
+  if (/^month/.test(after)) return { value: v, unit: 'months' };
+  return { value: v, unit: 'n' };
+}
+const inText = (needle, hayN) => { const n = norm(needle); return !!n && hayN.includes(n); };
+
+// ---------- applying a reading: every term must be quoted from the contract, with its figure inside the quote
+const METRICS = { engagement_rate: 'engagement rate', surgery_reduction: 'surgery reduction', savings_multiple: 'savings multiple', satisfaction: 'member satisfaction', other: 'other' };
+const UNIT = { engagement_rate: '%', surgery_reduction: '%', savings_multiple: 'x' };
+
+function apply(ctx, reading) {
+  reading = reading || {}; const rejected = [], terms = { guarantees: [], vendor: {} };
+  const rej = (what, why) => rejected.push({ what, why });
+  const cq = (quote) => inText(quote, ctx.contractN);
+  // A figure the reading gives: it must be written inside its quote, and the quote must be in the contract.
+  function fig(label, o, unit, hay) {
+    hay = hay || ctx.contractN; if (!o || !o.stated) return null;
+    if (!o.quote || !inText(o.quote, hay)) { rej(label + ': "' + o.stated + '"', 'its quote is not in the ' + (hay === ctx.scorecardN ? 'scorecard' : 'contract') + ' word for word'); return null; }
+    if (!inText(o.stated, norm(o.quote))) { rej(label + ': "' + o.stated + '"', 'the figure is not written in its quote'); return null; }
+    const p = parseStated(o.stated); if (!p) { rej(label + ': "' + o.stated + '"', 'not a figure'); return null; }
+    if (unit && p.unit !== unit && !(unit === 'n' && p.unit === 'days') && !(unit === '%' && p.unit === 'n' && false)) { rej(label + ': "' + o.stated + '"', 'expected ' + ({ '%': 'a percent', x: 'a multiple such as 2.0x', $: 'a dollar amount', n: 'a number', days: 'a number of days', months: 'a number of months' }[unit]) + ' and got ' + p.unit); return null; }
+    return { value: p.value, unit: p.unit, stated: o.stated, quote: o.quote, section: o.section || '' };
+  }
+  const per = reading.periods || {};
+  for (const k of ['baseline', 'measurement']) {
+    const p = per[k]; if (!p) continue; const s = isoDate(p.start), e = isoDate(p.end);
+    if (!p.quote || !cq(p.quote)) { rej(k + ' period', 'its quote is not in the contract word for word'); continue; }
+    if (!s || !e || !inText(p.start, norm(p.quote)) || !inText(p.end, norm(p.quote))) { rej(k + ' period', 'its dates are not written in its quote'); continue; }
+    if (s >= e) { rej(k + ' period', 'it ends before it starts'); continue; }
+    terms[k] = { start: s, end: e, quote: p.quote };
+  }
+  terms.runout = fig('Claims runout', reading.runout, 'months');
+  if (reading.runout && reading.runout.stated && !terms.runout) { const p = parseStated(reading.runout.stated); if (p && p.unit === 'n' && /month/i.test(reading.runout.quote || '') && inText(reading.runout.stated, norm(reading.runout.quote || '')) && cq(reading.runout.quote)) { rejected.pop(); terms.runout = { value: p.value, unit: 'months', stated: reading.runout.stated, quote: reading.runout.quote }; } }
+  const f = reading.fees || {}; terms.pepm = fig('Program fee', { stated: f.pepm, quote: f.quote, section: f.section }, '$');
+  terms.atRisk = fig('Fees at risk', reading.at_risk, '%');
+  terms.dispute = fig('Dispute window', reading.dispute, 'n');
+  const seen = new Set();
+  for (const g of (Array.isArray(reading.guarantees) ? reading.guarantees : [])) {
+    const id = String(g.id || ('G' + (terms.guarantees.length + 1))).slice(0, 12), name = String(g.name || id).slice(0, 80), metric = METRICS[g.metric] ? g.metric : 'other';
+    if (seen.has(id)) { rej('Guarantee ' + id, 'the same id was given twice'); continue; }
+    if (!g.quote || !cq(g.quote)) { rej('Guarantee "' + name + '"', 'its quote is not in the contract word for word'); continue; }
+    const target = fig(name + ' target', { stated: g.target, quote: g.quote, section: g.section }, UNIT[metric] || null);
+    if (!target) { if (!g.target) rej('Guarantee "' + name + '"', 'no target given'); continue; }
+    seen.add(id);
+    // The share of the fees at risk is often a separate sentence, so it may be anywhere in the paragraph the quote comes from.
+    const para = ctx.paras.find(p => norm(p.text).includes(norm(g.quote))) || ctx.paras.find(p => norm(g.quote).includes(norm(p.text)));
+    const share = g.at_risk_share ? fig(name + ' share of fees at risk', { stated: g.at_risk_share, quote: g.share_quote || (para && para.text.length > g.quote.length ? para.text : g.quote) }, '%') : null;
+    const P = g.params || {}, params = {};
+    if (metric === 'engagement_rate') { params.min_sessions = fig(name + ': sessions', P.min_sessions, 'n'); params.window_days = fig(name + ': days to complete them', P.window_days, 'n'); }
+    if (metric === 'surgery_reduction') {
+      const sg = P.surgery_groups || {}; const gs = Array.isArray(sg.groups) ? sg.groups : [];
+      if (gs.length && (!sg.quote || !cq(sg.quote))) rej(name + ': surgery list', 'its quote is not in the contract word for word');
+      else {
+        const ok = [];
+        for (const x of gs) {
+          const hit = ctx.groups.find(c => norm(c) === norm(x));
+          if (!hit) rej(name + ': surgery "' + x + '"', 'no claims carry that procedure group');
+          else if (!inText(x.replace(/ies$/, 'y').replace(/s$/, ''), norm(sg.quote))) rej(name + ': surgery "' + x + '"', 'the contract quote does not name it');
+          else if (!ok.includes(hit)) ok.push(hit);
+        }
+        if (ok.length) params.surgery_groups = { groups: ok, quote: sg.quote };
+      }
+    }
+    if (metric === 'savings_multiple') { params.trend = fig(name + ': trend factor', P.trend, '%'); params.hcc_threshold = fig(name + ': high-cost claimant threshold', P.hcc_threshold, '$'); }
+    terms.guarantees.push({ id, name, metric, section: String(g.section || '').slice(0, 20), quote: g.quote, target, share, params });
+  }
+  for (const v of (Array.isArray(reading.vendor_claims) ? reading.vendor_claims : [])) {
+    const g = terms.guarantees.find(x => x.id === v.guarantee); if (!g) { if (v.guarantee) rej('Vendor figure for ' + v.guarantee, 'no accepted guarantee has that id'); continue; }
+    const x = fig('Vendor figure for ' + g.name, { stated: v.stated, quote: v.quote }, UNIT[g.metric] || null, ctx.scorecardN);
+    if (x) terms.vendor[g.id] = Object.assign(x, { says_met: v.says_met === true || (v.says_met == null && /\bmet\b/i.test(v.quote) && !/not met/i.test(v.quote)) });
+  }
+  terms.questions = (Array.isArray(reading.questions) ? reading.questions : []).map(x => typeof x === 'string' ? { question: x } : x).filter(x => x && x.question).slice(0, 8).map(x => ({ question: String(x.question).slice(0, 400), section: String(x.section || '').slice(0, 20) }));
+  terms.summary = String(reading.summary || '').slice(0, 400);
+  return { terms, rejected };
+}
+
+// ---------- population and claims arithmetic
+function monthsIn(m, a, b) { // calendar months whose first day falls inside a coverage span and inside [a, b]
+  let n = 0; const lo = mi(a) + (a.slice(8) === '01' ? 0 : 1), hi = mi(b);
+  for (let i = lo; i <= hi; i++) { const d = mstart(i); if (m.spans.some(([s, e]) => s <= d && (!e || e >= d))) n++; }
+  return n;
+}
+const coveredOn = (m, d) => !!m && m.spans.some(([s, e]) => s <= d && (!e || e >= d));
+
+function evaluate(ctx, terms, rejected) {
+  const out = { guarantees: [], issues: [], warnings: ctx.warnings.slice(), missing: [] };
+  const B = terms.baseline, M = terms.measurement;
+  if (!M) out.missing.push('the measurement period');
+  if (!B) out.missing.push('the baseline period');
+  const runout = terms.runout ? terms.runout.value : null;
+  const inPeriod = (c, P) => P && c.date >= P.start && c.date <= P.end;
+  const paidOk = (c, P) => runout == null || !c.paid || c.paid <= addMonthsEnd(P.end, runout);
+  const known = c => ctx.members.has(c.member);
+  // Claims that count as MSK Claims in a period: MSK diagnosis, incurred in it, paid inside the runout, for a member on the eligibility file.
+  const validIn = P => ctx.claims.filter(c => inPeriod(c, P) && isMSK(c.dx) && paidOk(c, P) && known(c));
+  const vB = B ? validIn(B) : [], vM = M ? validIn(M) : [];
+  // Issues in the files themselves
+  for (const [P, nm] of [[B, 'baseline'], [M, 'measurement']]) { if (!P || runout == null) continue; const late = ctx.claims.filter(c => inPeriod(c, P) && isMSK(c.dx) && known(c) && c.paid && !paidOk(c, P));
+    if (late.length) out.issues.push({ type: 'paid after the runout', count: late.length, amount: r2(late.reduce((s, c) => s + c.amount, 0)), text: late.length + ' MSK claim' + (late.length > 1 ? 's' : '') + ' incurred in the ' + nm + ' period, ' + fmt$(late.reduce((s, c) => s + c.amount, 0)) + ' in all, were paid after ' + fmtDate(addMonthsEnd(P.end, runout)) + ', the end of the ' + terms.runout.value + '-month runout, so they are left out.', section: '' }); }
+  const strangers = ctx.claims.filter(c => !known(c) && isMSK(c.dx));
+  if (strangers.length) out.issues.push({ type: 'not on eligibility', count: strangers.length, amount: r2(strangers.reduce((s, c) => s + c.amount, 0)), text: strangers.length + ' MSK claim' + (strangers.length > 1 ? 's are' : ' is') + ' for member IDs that are not on the eligibility file (' + [...new Set(strangers.map(c => c.member))].slice(0, 4).join(', ') + '), so ' + (strangers.length > 1 ? 'they are' : 'it is') + ' left out.' });
+  const other = ctx.claims.filter(c => !isMSK(c.dx)); if (other.length) out.info = other.length + ' claims have a diagnosis outside the musculoskeletal category and do not enter any guarantee.';
+
+  // Population and fees
+  let memMonths = 0, eeMonths = 0; const pm = M ? mi(M.end) - mi(M.start) + 1 : 0;
+  if (M) for (const m of ctx.members.values()) { const n = monthsIn(m, M.start, M.end); memMonths += n; if (isEE(m.rel)) eeMonths += n; }
+  const avgElig = M && pm ? memMonths / pm : null;
+  const fees = terms.pepm && eeMonths ? r2(terms.pepm.value * eeMonths) : null;
+  if (terms.pepm && M && !eeMonths) out.warnings.push(ctx.hasRel ? 'No member on the eligibility file is marked as the employee, so the program fees could not be worked out.' : 'The eligibility file has no relationship column, so the program fees (billed per employee) could not be worked out.');
+  if (!terms.pepm) out.missing.push('the program fee');
+  out.population = { member_months: memMonths, employee_months: eeMonths, avg_eligible: avgElig == null ? null : r2(avgElig), fees, period_months: pm };
+
+  // Participants as the contract counts them
+  const eg = terms.guarantees.find(g => g.metric === 'engagement_rate');
+  const minS = eg && eg.params.min_sessions ? eg.params.min_sessions.value : null, win = eg && eg.params.window_days ? eg.params.window_days.value : null;
+  const enrolled = M ? ctx.participants.filter(p => p.enrolled >= M.start && p.enrolled <= M.end) : [];
+  const notElig = enrolled.filter(p => !coveredOn(ctx.members.get(p.member), p.enrolled));
+  const seenP = new Set(); const dupes = [];
+  for (const p of enrolled) { if (seenP.has(p.member)) dupes.push(p); seenP.add(p.member); }
+  let engaged = null, fewSessions = [];
+  const sessionsReady = minS != null && ctx.hasSessions && (win == null || ctx.sessionsWindow == null || ctx.sessionsWindow === win);
+  if (sessionsReady) {
+    const first = new Map(); for (const p of enrolled) if (!first.has(p.member)) first.set(p.member, p);
+    engaged = [...first.values()].filter(p => coveredOn(ctx.members.get(p.member), p.enrolled) && p.sessions != null && p.sessions >= minS);
+    fewSessions = [...first.values()].filter(p => coveredOn(ctx.members.get(p.member), p.enrolled) && !(p.sessions != null && p.sessions >= minS));
+  }
+  if (notElig.length) out.issues.push({ type: 'participant not eligible', count: notElig.length, text: notElig.length + ' rows in the vendor\'s participation file are for people who were not on the medical plan on their enrollment date (' + notElig.slice(0, 3).map(p => p.member).join(', ') + (notElig.length > 3 ? ' and others' : '') + '). The contract counts only Eligible Members, so they are left out.' });
+  if (dupes.length) out.issues.push({ type: 'duplicate enrollment', count: dupes.length, text: dupes.length + ' members appear more than once in the participation file; only their first enrollment counts.' });
+  const engagedIds = engaged ? new Map(engaged.map(p => [p.member, p])) : null;
+  out.participants = { enrolled: enrolled.length, not_eligible: notElig.length, fewer_sessions: fewSessions.length, engaged: engaged ? engaged.length : null };
+
+  for (const g of terms.guarantees) {
+    const r = { id: g.id, name: g.name, metric: g.metric, section: g.section, quote: g.quote, target: short(g.target), target_stated: g.target.stated, target_value: g.target.value, share: g.share ? short(g.share) : null, share_value: g.share ? g.share.value : null, verdict: 'cannot check', actual: null, shown: 'n/a', how: '', terms: [], vendor: terms.vendor[g.id] || null };
+    const need = [];
+    if (g.metric === 'engagement_rate') {
+      if (!M) need.push('the measurement period'); if (minS == null) need.push('how many sessions make an Engaged Participant');
+      if (!ctx.participants.length) need.push('the vendor\'s participation file'); else if (!ctx.hasSessions) need.push('a sessions column in the participation file');
+      if (minS != null && ctx.hasSessions && win != null && ctx.sessionsWindow != null && ctx.sessionsWindow !== win) need.push('sessions counted over ' + win + ' days (the file counts ' + ctx.sessionsWindow + ')');
+      if (!need.length && avgElig) { r.actual = engaged.length / avgElig; r.shown = fmtPct(r.actual); r.verdict = r.actual + 1e-9 >= g.target.value ? 'met' : 'missed';
+        r.how = engaged.length + ' Engaged Participants (enrolled in the period, on the plan that day, ' + minS + '+ sessions' + (win ? ' in ' + win + ' days' : '') + ') out of ' + Math.round(avgElig).toLocaleString('en-US') + ' Eligible Members on average.';
+        r.counts = { engaged: engaged.length, avg_eligible: r2(avgElig) }; }
+    } else if (g.metric === 'surgery_reduction') {
+      const groups = g.params.surgery_groups ? g.params.surgery_groups.groups : null;
+      if (!B || !M) need.push('both periods'); if (!groups) need.push('which procedures count as MSK Surgery'); if (!engagedIds) need.push('the Engaged Participants (from the engagement terms)');
+      if (!need.length) {
+        const isS = c => groups.includes(c.group); const dedupe = cs => [...new Map(cs.map(c => [c.member + '|' + c.group + '|' + c.date, c])).values()];
+        const baseMembers = new Set(vB.map(c => c.member)), baseS = dedupe(vB.filter(isS));
+        const after = dedupe(vM.filter(c => isS(c) && engagedIds.has(c.member) && c.date >= engagedIds.get(c.member).enrolled));
+        const before = dedupe(vM.filter(c => isS(c) && engagedIds.has(c.member) && c.date < engagedIds.get(c.member).enrolled));
+        const bRate = baseMembers.size ? baseS.length / baseMembers.size * 1000 : null, mRate = engaged.length ? after.length / engaged.length * 1000 : null;
+        if (bRate) { r.actual = 1 - mRate / bRate; r.shown = fmtPct(r.actual); r.verdict = r.actual + 1e-9 >= g.target.value ? 'met' : 'missed';
+          r.how = after.length + ' MSK Surgeries among ' + engaged.length + ' Engaged Participants after enrollment (' + mRate.toFixed(1) + ' per 1,000), against ' + baseS.length + ' among ' + baseMembers.size + ' members with an MSK Claim in the baseline period (' + bRate.toFixed(1) + ' per 1,000).' + (before.length ? ' ' + before.length + ' more surgeries came before those participants enrolled and do not count.' : '');
+          r.counts = { surgeries_after: after.length, surgeries_before: before.length, engaged: engaged.length, base_surgeries: baseS.length, base_members: baseMembers.size, rate_after: r2(mRate), rate_base: r2(bRate) }; }
+        const others = ctx.groups.filter(x => !groups.includes(x) && vB.concat(vM).some(c => c.group === x && c.amount >= 3000));
+        if (others.length) r.terms.push('Not counted as MSK Surgery under this contract: ' + others.join(', ') + '.');
+      }
+    } else if (g.metric === 'savings_multiple') {
+      const trend = g.params.trend ? g.params.trend.value : null, hcc = g.params.hcc_threshold ? g.params.hcc_threshold.value : null;
+      if (!B || !M) need.push('both periods'); if (trend == null) need.push('the trend factor'); if (!engagedIds) need.push('the Engaged Participants (from the engagement terms)'); if (fees == null) need.push('the program fees');
+      if (!need.length) {
+        const sum = (cs, id) => cs.reduce((s, c) => s + (c.member === id ? c.amount : 0), 0);
+        const byB = new Map(), byM = new Map(); vB.forEach(c => byB.set(c.member, (byB.get(c.member) || 0) + c.amount)); vM.forEach(c => byM.set(c.member, (byM.get(c.member) || 0) + c.amount));
+        const high = hcc == null ? [] : engaged.filter(p => (byB.get(p.member) || 0) > hcc || (byM.get(p.member) || 0) > hcc);
+        const keep = engaged.filter(p => !high.includes(p));
+        let bPaid = 0, bMonths = 0, mPaid = 0, mMonths = 0;
+        for (const p of keep) {
+          const m = ctx.members.get(p.member), firstFull = mstart(mi(p.enrolled) + 1);
+          bPaid += byB.get(p.member) || 0; bMonths += monthsIn(m, B.start, B.end);
+          const n = firstFull <= M.end ? monthsIn(m, firstFull, M.end) : 0; mMonths += n;
+          if (n) mPaid += vM.filter(c => c.member === p.member && c.date >= firstFull).reduce((s, c) => s + c.amount, 0);
+        }
+        void sum;
+        if (bMonths && mMonths) {
+          const bP = bPaid / bMonths, bT = bP * (1 + trend), mP = mPaid / mMonths, savings = (bT - mP) * mMonths;
+          r.actual = savings / fees; r.shown = fmtX(r.actual); r.verdict = r.actual + 1e-9 >= g.target.value ? 'met' : 'missed';
+          r.how = 'Engaged Participants\' MSK Claims were ' + fmt$(bP) + ' per member per month in the baseline period (' + fmt$(bT) + ' with the ' + g.params.trend.stated + ' trend) and ' + fmt$(mP) + ' after enrollment, over ' + mMonths.toLocaleString('en-US') + ' participant months: ' + fmt$(savings) + ' of Net Savings against ' + fmt$(fees) + ' of program fees.' + (high.length ? ' ' + high.length + ' High-Cost Claimant' + (high.length > 1 ? 's' : '') + ' over ' + g.params.hcc_threshold.stated + ' left out.' : '');
+          r.counts = { base_pmpm: r2(bP), base_trended: r2(bT), meas_pmpm: r2(mP), participant_months: mMonths, savings: r2(savings), fees, high_cost: high.length, members: keep.length };
+          if (hcc == null) r.terms.push('No high-cost claimant threshold was read, so nobody was left out.');
+        } else need.push('Engaged Participants with months in both periods');
+      }
+    } else {
+      need.push(g.metric === 'satisfaction' ? 'the vendor\'s survey results, which claims and eligibility files do not hold' : 'data these files do not hold');
+    }
+    if (need.length) r.need = need;
+    out.guarantees.push(r);
+  }
+
+  // Fees at risk and refund
+  const atRisk = terms.atRisk && fees != null ? r2(terms.atRisk.value * fees) : null;
+  let refund = 0, owedKnown = atRisk != null;
+  for (const r of out.guarantees) {
+    r.at_risk = atRisk != null && r.share_value != null ? r2(atRisk * r.share_value) : null;
+    if (r.verdict === 'missed') { if (r.at_risk == null) owedKnown = false; else refund += r.at_risk; }
+  }
+  const shareSum = out.guarantees.reduce((s, r) => s + (r.share_value || 0), 0);
+  if (out.guarantees.length && Math.abs(shareSum - 1) > 0.005 && out.guarantees.every(r => r.share_value != null)) out.warnings.push('The guarantees\' shares of the fees at risk add up to ' + fmtPct(shareSum, 0) + ', not 100%.');
+  out.fees_at_risk = { fees, at_risk: atRisk, refund: owedKnown ? r2(refund) : null, at_risk_stated: terms.atRisk ? terms.atRisk.stated : null, pepm: terms.pepm ? terms.pepm.stated : null, unsettled: out.guarantees.filter(r => r.verdict === 'cannot check' && r.at_risk).reduce((s, r) => s + r.at_risk, 0) };
+  // Dispute deadline
+  if (terms.dispute && ctx.receivedOn) { const by = addDays(ctx.receivedOn, terms.dispute.value); out.dispute = { received: ctx.receivedOn, by, days_left: daysBetween(ctx.asOf, by), stated: terms.dispute.stated, quote: terms.dispute.quote, section: terms.dispute.section }; }
+  return out;
+}
+
+// ---------- the result
+function build(ctx, reading, source) {
+  const a = apply(ctx, reading), ev = evaluate(ctx, a.terms, a.rejected), T = a.terms;
+  const G = ev.guarantees, met = G.filter(g => g.verdict === 'met'), missed = G.filter(g => g.verdict === 'missed'), cant = G.filter(g => g.verdict === 'cannot check');
+  // Vendor's figures against the checked ones
+  for (const g of G) if (g.vendor) {
+    const v = g.vendor; g.vendor_shown = v.stated; g.vendor_says_met = v.says_met;
+    g.vendor_differs = g.verdict !== 'cannot check' && (v.says_met !== (g.verdict === 'met') || (g.actual != null && Math.abs(v.value - g.actual) > Math.max(0.005, Math.abs(g.actual) * 0.05)));
+    if (g.metric === 'engagement_rate' && g.counts && ev.participants) { const p = ev.participants; g.explain = 'The scorecard counts every enrollment. Under the contract, ' + p.engaged + ' of the ' + p.enrolled + ' enrollments count: ' + p.not_eligible + ' were not on the plan on their enrollment date and ' + p.fewer_sessions + ' did not complete the sessions the definition requires.'; }
+  }
+  // Questions for the vendor, written by code from the checks, then the reader's own
+  const qs = [];
+  for (const g of missed) qs.push({ question: (g.vendor && g.vendor.says_met ? 'Your reconciliation reports the ' + g.name.toLowerCase() + ' guarantee as met (' + g.vendor.stated + '). ' : '') + 'On our claims and eligibility data the ' + g.name.toLowerCase() + ' result is ' + g.shown + ' against a target of ' + g.target + (g.section ? ' in Section ' + g.section : '') + '. Please send the member-level calculation behind your figure.', section: g.section, from: 'checks' });
+  for (const g of G) if (g.verdict === 'met' && g.vendor_differs) qs.push({ question: 'The ' + g.name.toLowerCase() + ' guarantee is met either way, but your figure (' + g.vendor.stated + ') is not the contract\'s measure (' + g.shown + '). Please report it as the contract defines it.', section: g.section, from: 'checks' });
+  for (const i of ev.issues) if (i.type === 'participant not eligible') qs.push({ question: 'Your participation file includes ' + i.count + ' people who were not on our medical plan when they enrolled. Please confirm they were not counted in any guarantee or billed.', from: 'checks' });
+  if (ev.fees_at_risk.refund > 0) qs.push({ question: 'Please confirm the refund of ' + fmt$(ev.fees_at_risk.refund) + ' of the fees at risk for the ' + missed.map(g => g.name.toLowerCase()).join(' and ') + ' guarantee' + (missed.length > 1 ? 's' : '') + (T.atRisk && T.atRisk.section ? ' under Section ' + T.atRisk.section : '') + '.', section: T.atRisk ? T.atRisk.section : '', from: 'checks' });
+  const questions = qs.concat(T.questions.map(q => Object.assign({ from: 'reader' }, q)));
+  // The hook: the guarantee the vendor calls met that the claims say was missed, the savings one first
+  const pri = { savings_multiple: 0, surgery_reduction: 1, engagement_rate: 2 };
+  const hk = G.filter(g => g.vendor && g.vendor.says_met && g.verdict === 'missed').sort((x, y) => (pri[x.metric] ?? 9) - (pri[y.metric] ?? 9))[0] || G.filter(g => g.vendor_differs).sort((x, y) => (pri[x.metric] ?? 9) - (pri[y.metric] ?? 9))[0] || null;
+  const hook = hk ? { id: hk.id, name: hk.name, metric: hk.metric, vendor: short(hk.vendor), checked: hk.shown, target: hk.target, verdict: hk.verdict, quote: hk.quote, section: hk.section, how: hk.how, vendor_quote: hk.vendor.quote } : null;
+  const vendorMet = G.filter(g => g.vendor && g.vendor.says_met).length;
+  const counts = { guarantees: G.length, checkable: G.length - cant.length, met: met.length, missed: missed.length, cannot: cant.length, vendor_says_met: vendorMet, vendor_figures: G.filter(g => g.vendor).length, rejected: a.rejected.length, issues: ev.issues.length };
+  // A renewal brief, written by code from the checked figures
+  const F = ev.fees_at_risk, brief = [];
+  if (G.length) {
+    brief.push((T.measurement ? 'For the measurement period ' + fmtDate(T.measurement.start) + ' to ' + fmtDate(T.measurement.end) + ', ' : '') + 'the vendor met ' + met.length + ' and missed ' + missed.length + ' of the ' + G.length + ' performance guarantees on our own claims and eligibility data' + (cant.length ? '; ' + cant.length + ' cannot be checked from these files' : '') + '.' + (vendorMet ? ' Its reconciliation reports ' + vendorMet + ' of ' + G.length + ' as met.' : ''));
+    for (const g of G) brief.push('- ' + g.name + (g.section ? ' (' + g.section + ')' : '') + ': target ' + g.target + ', ' + (g.verdict === 'cannot check' ? 'not checkable from claims' : 'actual ' + g.shown + ', ' + g.verdict) + (g.vendor ? '; vendor reports ' + g.vendor.stated : '') + '.');
+    if (F.refund != null && F.at_risk != null) brief.push(F.refund > 0 ? fmt$(F.refund) + ' of the ' + fmt$(F.at_risk) + ' in fees at risk is owed back' + (T.atRisk && T.atRisk.section ? ' under Section ' + T.atRisk.section : '') + '.' : 'No fees at risk are owed back on the checked guarantees.');
+    if (ev.dispute) brief.push('A dispute of the reconciliation is due by ' + fmtDate(ev.dispute.by) + (ev.dispute.section ? ' (Section ' + ev.dispute.section + ')' : '') + ', ' + ev.dispute.stated + ' after it arrived on ' + fmtDate(ev.dispute.received) + '.');
+  }
+  return { source, guarantees: G, terms: termsView(T), population: ev.population, participants: ev.participants, fees_at_risk: F, dispute: ev.dispute || null, issues: ev.issues, info: ev.info || '', warnings: ev.warnings, missing: ev.missing,
+    rejected: a.rejected, questions, hook, counts, brief: brief.join('\n'), agent_summary: T.summary, as_of: ctx.asOf, note: '' };
+}
+function termsView(T) {
+  const rows = [];
+  const add = (term, stated, quote, section) => rows.push({ term, stated, quote, section: section || '' });
+  if (T.baseline) add('Baseline period', fmtDate(T.baseline.start) + ' to ' + fmtDate(T.baseline.end), T.baseline.quote);
+  if (T.measurement) add('Measurement period', fmtDate(T.measurement.start) + ' to ' + fmtDate(T.measurement.end), T.measurement.quote);
+  if (T.runout) add('Claims runout', T.runout.stated + ' after each period', T.runout.quote);
+  if (T.pepm) add('Program fee', T.pepm.stated + ' per employee per month', T.pepm.quote, T.pepm.section);
+  if (T.atRisk) add('Fees at risk', T.atRisk.stated + ' of program fees', T.atRisk.quote, T.atRisk.section);
+  if (T.dispute) add('Dispute window', T.dispute.stated, T.dispute.quote, T.dispute.section);
+  for (const g of T.guarantees) {
+    add(g.name + ' target', g.target.stated, g.quote, g.section);
+    for (const [k, v] of Object.entries(g.params)) if (v) add(g.name + ': ' + ({ min_sessions: 'sessions', window_days: 'days to complete them', surgery_groups: 'MSK Surgery', trend: 'trend factor', hcc_threshold: 'high-cost claimant threshold' }[k] || k), v.groups ? v.groups.join(', ') : v.stated, v.quote, v.section);
+  }
+  return rows;
+}
+
+// ---------- the pattern reader, used when no model is set and the input is not the sample
+function keywordReading(ctx) {
+  const C = ctx.contract, out = { guarantees: [], vendor_claims: [] };
+  const sentencesOf = t => t.split(/\n/).flatMap(l => l.split(/(?<=[.;])\s+(?=[A-Z("])/)).map(s => s.trim()).filter(Boolean);
+  const sents = sentencesOf(C);
+  const find = re => sents.find(s => re.test(s));
+  const DATE = /([A-Z][a-z]{2,8}\.? \d{1,2}, \d{4}|\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\/\d{4})/g;
+  out.periods = {};
+  for (const [k, re] of [['baseline', /baseline period/i], ['measurement', /measurement period/i]]) { const s = sents.find(x => re.test(x) && (x.match(DATE) || []).length >= 2 && /means|is|shall be/i.test(x)); if (s) { const d = s.match(DATE); out.periods[k] = { start: d[0], end: d[1], quote: s }; } }
+  const FIG = '((?:[a-z-]+ )*\\(\\d+(?:\\.\\d+)?%?\\)|\\d+(?:\\.\\d+)?%?)';
+  let s, m;
+  if ((s = find(/paid within/i)) && (m = s.match(new RegExp('paid within ' + FIG + ' months?', 'i')))) out.runout = { stated: m[1] + ' months', quote: m[0] };
+  if ((s = find(/per (eligible )?employee per month|PEPM/i)) && (m = s.match(/\$\d[\d,]*(\.\d+)?/))) out.fees = { pepm: m[0], quote: s };
+  if ((s = find(/at risk/i)) && (m = s.match(new RegExp(FIG + ' of the (program |annual )?fees', 'i')))) out.at_risk = { stated: m[1], quote: s };
+  if ((s = find(/dispute/i)) && (m = s.match(new RegExp('within ' + FIG + ' days', 'i')))) out.dispute = { stated: m[1] + ' days', quote: m[0] };
+  const kinds = [['engagement_rate', /engag/i, 'Engagement'], ['surgery_reduction', /surger/i, 'Surgery reduction'], ['savings_multiple', /savings|return on|roi\b/i, 'Savings'], ['satisfaction', /satisfaction|promoter|nps\b/i, 'Member satisfaction']];
+  let n = 0;
+  for (const p of ctx.paras) {
+    if (!/guarantee/i.test(p.text) || !/at least/i.test(p.text)) continue;
+    const k = kinds.find(x => x[1].test(p.text.slice(0, 80))) || kinds.find(x => x[1].test(p.text)); const metric = k ? k[0] : 'other';
+    const tm = p.text.match(new RegExp('at least ' + (metric === 'savings_multiple' ? '((?:[a-z-]+ )*\\(\\d+(?:\\.\\d+)?x\\)|\\d+(?:\\.\\d+)?x)' : metric === 'satisfaction' || metric === 'other' ? '(\\d+(?:\\.\\d+)?%?)' : FIG), 'i'));
+    if (!tm) continue;
+    const sh = p.text.match(new RegExp(FIG + ' of the fees at risk', 'i'));
+    const g = { id: 'G' + (++n), name: k ? k[2] : 'Guarantee ' + n, section: p.label, metric, target: tm[1], quote: p.text, at_risk_share: sh ? sh[1] : undefined, params: {} };
+    if (metric === 'engagement_rate') { const d = find(/at least .*sessions/i); if (d) { const a = d.match(new RegExp('at least ' + FIG + ' (?:[a-z]+ )?sessions', 'i')), b = d.match(new RegExp('within ' + FIG + ' days', 'i')); if (a) g.params.min_sessions = { stated: a[1], quote: d }; if (b) g.params.window_days = { stated: b[1], quote: d }; } }
+    if (metric === 'surgery_reduction') { const d = sents.find(x => /surger/i.test(x) && /\bmeans\b/i.test(x)); if (d) { const list = d.replace(/^.*?\bmeans\b\s*(an?\s+|the\s+)?/i, '').replace(/\.$/, '').split(/,\s*(?:or\s+|and\s+)?|\s+or\s+|\s+and\s+/).map(x => x.trim().replace(/^(an?|the)\s+/i, '')).filter(Boolean); const groups = list.filter(x => ctx.groups.some(c => norm(c) === norm(x))); if (groups.length) g.params.surgery_groups = { groups, quote: d }; } }
+    if (metric === 'savings_multiple') { const t = p.text.match(new RegExp('trend (?:factor )?of ' + FIG, 'i')); if (t) g.params.trend = { stated: t[1], quote: p.text }; const h = find(/high-cost/i); const hm = h && h.match(/exceeds? (\$[\d,]+)/i); if (hm) g.params.hcc_threshold = { stated: hm[1], quote: h }; }
+    out.guarantees.push(g);
+  }
+  // The scorecard: the first figure on the line that names each guarantee
+  for (const g of out.guarantees) {
+    const k = kinds.find(x => x[0] === g.metric); if (!k) continue;
+    const ss = ctx.sentences.map(x => x.text), li = ss.findIndex(t => k[1].test(t)); if (li < 0) continue;
+    const line = ss[li], verdictLine = line + ' ' + (/^(guarantee|target|commitment)s? (was |is )?(not )?met\b/i.test(ss[li + 1] || '') ? ss[li + 1] : '');
+    const fm = g.metric === 'savings_multiple' ? line.match(/\d+(\.\d+)?x/i) : g.metric === 'satisfaction' ? line.match(/(?:score of|nps of)\s*(\d+)/i) : line.match(/\d+(\.\d+)?%/);
+    if (fm) out.vendor_claims.push({ guarantee: g.id, stated: fm[1] && g.metric === 'satisfaction' ? fm[1] : fm[0], says_met: /\bmet\b/i.test(verdictLine) && !/not met/i.test(verdictLine), quote: line });
+  }
+  return out;
+}
+
+function base(ctx) {
+  if (ctx.isSample) { const r = build(ctx, S.READING, 'sample'); r.note = 'No model key is set, so the sample uses its stored reading of the contract. Every term in it is checked against the contract text like an agent\'s reading.'; return r; }
+  const r = build(ctx, keywordReading(ctx), 'rules'); r.note = 'No model key is set, so the contract was read with simple patterns. Terms the patterns could not find are listed as missing.'; return r;
+}
+
+// ---------- exports to CSV
+const cell = v => { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+const toCSV = rows => rows.map(r => r.map(cell).join(',')).join('\n') + '\n';
+const guaranteesCSV = r => toCSV([['guarantee', 'section', 'target', 'vendor_reports', 'vendor_says_met', 'checked_result', 'verdict', 'share_of_fees_at_risk', 'fees_at_risk_amount', 'how_computed', 'contract_language']].concat(r.guarantees.map(g => [g.name, g.section, g.target, g.vendor ? g.vendor.stated : '', g.vendor ? (g.vendor.says_met ? 'yes' : 'no') : '', g.shown, g.verdict, g.share || '', g.at_risk == null ? '' : g.at_risk.toFixed(2), g.how || (g.need ? 'needs ' + g.need.join('; ') : ''), g.quote])));
+const termsCSV = r => toCSV([['term', 'value', 'section', 'contract_language']].concat(r.terms.map(t => [t.term, t.stated, t.section, t.quote])));
+
+module.exports = { prepare, apply, evaluate, build, base, keywordReading, parseStated, parseCSV, isoDate, fmtDate, fmt$, fmtPct, fmtX, norm, guaranteesCSV, termsCSV, METRICS, monthsIn };
+
+;return module.exports})();
+
+const D=DOMAIN,S=SAMPLE,$=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const F=['contract','scorecard','eligibility','claims','participation'];
+let api=((window.APP_CONFIG||{}).apiBase||'').replace(/\/$/,''),info=null,R=null,CTX=null;
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const inputs=()=>Object.assign(Object.fromEntries(F.map(k=>[k,$(k).value])),{received_on:$('received').value,as_of:today()});
+function local(){const p=D.prepare(inputs());if(p.error){msg(p.error);return null}CTX=p.ctx;return D.base(p.ctx)}
+function msg(t){const m=$('amsg');m.textContent=t||'';m.style.display=t?'block':'none'}
+function modeText(r,model){return (r.source==='agent'?'The agent read the contract'+(model?' ('+model+')':'')+'. ':'')+(r.note||'')}
+const VC={met:['met',''],missed:['missed','b'],'cannot check':['not checkable','g']};
+const vtag=v=>'<span class="v '+VC[v][1]+'">'+VC[v][0]+'</span>';
+const $$=v=>D.fmt$(v);
+function steps(r){const c=r.counts,F=r.fees_at_risk,rows=[];
+ if(c.vendor_figures)rows.push(['The vendor\'s reconciliation',c.vendor_says_met+' of '+c.guarantees+' guarantees reported as met'+(r.hook?', '+esc(r.hook.vendor)+' on '+esc(r.hook.name.toLowerCase()):'')+'; no fees at risk owed.']);
+ if(CTX&&r.source!=='rules'){const k=D.build(CTX,D.keywordReading(CTX),'rules');rows.push(['Contract read with patterns',k.counts.guarantees+' guarantees found, '+k.counts.checkable+' checkable, '+k.counts.missed+' missed.'])}
+ rows.push([r.source==='agent'?'With the agent reading the contract':r.source==='sample'?'With the stored reading of the contract':'Contract read with patterns',c.checkable?'<b>'+c.missed+' of '+c.checkable+' checkable guarantees missed</b>'+(r.hook?', '+esc(r.hook.checked)+' on '+esc(r.hook.name.toLowerCase())+' against '+esc(r.hook.target):'')+(F.refund?'; <b>'+$$(F.refund)+' of fees at risk owed back</b>.':'.'):'No guarantee could be checked; see what each one still needs.']);
+ $('steps').innerHTML=rows.map(x=>'<tr><td>'+x[0]+'</td><td>'+x[1]+'</td></tr>').join('')}
+function paint(r,mode){R=r;const n=r.counts,F=r.fees_at_risk;
+ $('nums').innerHTML=[[n.missed+'/'+n.checkable,'guarantees missed',n.missed?'r':''],[F.refund==null?'n/a':$$(F.refund),'fees at risk owed back',F.refund?'r':''],[r.dispute?r.dispute.days_left:'n/a','days left to dispute',r.dispute&&r.dispute.days_left<30?'w':''],[n.issues,'data issues',n.issues?'w':'']].map(x=>'<div><b class="'+x[2]+'">'+x[0]+'</b><span>'+x[1]+'</span></div>').join('');
+ const h=r.hook;
+ if(h){$('hookh').textContent=h.name+' guarantee: the vendor\'s figure and the contract\'s';$('hookq').innerHTML=(h.section?'<span class="sec">'+esc(h.section)+'</span>':'')+'"'+esc(h.quote)+'"';
+  $('hook').innerHTML='<div class="ven"><span class="k">The vendor reports</span><b>'+esc(h.vendor)+'</b><i>reported as met</i></div><div class="tg"><span class="k">The contract guarantees</span><b>'+esc(h.target)+'</b><i>'+esc(h.section?'Section '+h.section:'')+'</i></div><div class="ck'+(h.verdict==='met'?' okk':'')+'"><span class="k">Your claims show</span><b>'+esc(h.checked)+'</b><i>'+esc(h.verdict)+'</i></div>';
+  $('hooks').textContent=h.how}
+ else{$('hookh').textContent=n.checkable?'The vendor\'s figures match the contract\'s':'No guarantee could be checked';$('hookq').textContent='';$('hook').innerHTML='';$('hooks').textContent=''}
+ steps(r);
+ const cls=g=>g.verdict==='missed'?'r':g.verdict==='met'?'g':'';
+ $('gus').innerHTML=r.guarantees.map(g=>'<div class="gu"><h3>'+esc(g.name)+(g.section?' <span class="sec">'+esc(g.section)+'</span>':'')+' '+vtag(g.verdict)+(g.vendor_differs?' <span class="v w">vendor differs</span>':'')+'</h3><p class="quote">"'+esc(g.quote)+'"</p>'
+  +'<div class="fg"><div><span>Target</span><b>'+esc(g.target)+'</b></div><div><span>Vendor reports</span><b>'+(g.vendor?esc(g.vendor.stated):'none')+'</b></div><div><span>Your claims show</span><b class="'+cls(g)+'">'+esc(g.shown)+'</b></div><div><span>Fees at risk'+(g.share?' ('+esc(g.share)+')':'')+'</span><b>'+(g.at_risk==null?'n/a':$$(g.at_risk))+'</b></div></div>'
+  +(g.how?'<p class="how">'+esc(g.how)+'</p>':'')+(g.explain?'<p class="how ex">'+esc(g.explain)+'</p>':'')+(g.terms||[]).map(t=>'<p class="how">'+esc(t)+'</p>').join('')+(g.need?'<p class="how ex">Needs '+esc(g.need.join('; '))+'.</p>':'')+'</div>').join('')||'<p class="s">No guarantees were read from the contract.</p>';
+ $('frs').textContent=F.fees!=null?'Program fees are '+(F.pepm||'')+' per employee per month on '+r.population.employee_months.toLocaleString('en-US')+' employee months in the measurement period. '+(F.at_risk_stated?'The contract places '+F.at_risk_stated+' of them at risk.':''):'The program fees could not be worked out; see the terms and the data files.';
+ $('fr').innerHTML='<thead><tr><th>Guarantee</th><th class="n">Share</th><th class="n">At risk</th><th class="n">Owed back</th></tr></thead><tbody>'+r.guarantees.map(g=>'<tr><td>'+esc(g.name)+' <span class="m">'+esc(g.verdict)+'</span></td><td class="n">'+esc(g.share||'')+'</td><td class="n">'+(g.at_risk==null?'':$$(g.at_risk))+'</td><td class="n">'+(g.verdict==='missed'&&g.at_risk!=null?$$(g.at_risk):g.verdict==='cannot check'?'unsettled':'')+'</td></tr>').join('')
+  +'<tr class="tot"><td>Total</td><td class="n"></td><td class="n">'+(F.at_risk==null?'':$$(F.at_risk))+'</td><td class="n">'+(F.refund==null?'n/a':$$(F.refund))+'</td></tr></tbody>';
+ $('iss').innerHTML=r.issues.map(i=>'<li>'+esc(i.text)+'</li>').concat(r.info?['<li>'+esc(r.info)+'</li>']:[]).concat(r.warnings.map(w=>'<li>'+esc(w)+'</li>')).concat(r.missing.length?['<li>Not found in the contract: '+esc(r.missing.join(', '))+'.</li>']:[]).join('')||'<li>Nothing left out.</li>';
+ $('terms').innerHTML='<thead><tr><th>Term</th><th>Value</th><th>Contract language</th></tr></thead><tbody>'+r.terms.map(t=>'<tr><td>'+esc(t.term)+(t.section?' <span class="m">'+esc(t.section)+'</span>':'')+'</td><td>'+esc(t.stated)+'</td><td class="q">"'+esc(t.quote)+'"</td></tr>').join('')+'</tbody>';
+ $('brief').textContent=r.brief||'Nothing to report yet.';
+ $('qs').innerHTML=r.questions.map(q=>'<li>'+esc(q.question)+(q.from==='reader'?' <span class="m">agent</span>':'')+'</li>').join('')||'<li>No questions.</li>';
+ $('rej').innerHTML=r.rejected.map(x=>'<li>'+esc(x.what)+' <span class="m">'+esc(x.why)+'</span></li>').join('')||'<li>Nothing rejected.</li>';
+ $('mode').textContent=mode||modeText(r)}
+const save=(name,text)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('dlg').onclick=()=>save('guarantees.csv',D.guaranteesCSV(R));$('dlt').onclick=()=>save('contract-terms.csv',D.termsCSV(R));
+const copy=(btn,text,label)=>navigator.clipboard.writeText(text).then(()=>{btn.textContent='Copied';setTimeout(()=>btn.textContent=label,1200)});
+$('cpq').onclick=e=>copy(e.target,R.questions.map((q,i)=>(i+1)+'. '+q.question).join('\n'),'Copy questions');$('cpb').onclick=e=>copy(e.target,R.brief,'Copy brief');
+document.querySelectorAll('input[type=file]').forEach(el=>el.onchange=()=>{const f=el.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{$(el.dataset.for).value=rd.result};rd.readAsText(f)});
+const fill=()=>{$('contract').value=S.CONTRACT;$('scorecard').value=S.SCORECARD;$('eligibility').value=S.ELIGIBILITY;$('claims').value=S.CLAIMS;$('participation').value=S.PARTICIPATION;$('received').value=S.RECEIVED_ON};
+$('reset').onclick=()=>{fill();msg('');$('trace').innerHTML='';const r=local();if(r)paint(r)};
+async function ping(){if(!api&&location.protocol==='file:')return;try{const r=await fetch(api+'/api/agent');info=r.ok?await r.json():null}catch(e){info=null}
+ $('code').style.display=info&&info.enabled&&info.needsCode?'block':'none';$('run').textContent=info&&info.enabled?'Run with the agent':'Check the guarantees';if(info&&info.enabled)$('mode').textContent='Agent ready: '+info.provider+' / '+info.model+'.'}
+$('conbtn').onclick=()=>{api=$('apiurl').value.trim().replace(/\/$/,'');ping()};
+$('run').onclick=async()=>{msg('');const r0=local();if(!r0)return;if(!(info&&info.enabled)){paint(r0);return}
+ const b=$('run');b.disabled=true;$('trace').innerHTML='<li>The agent is reading the contract and the vendor\'s reconciliation</li>';
+ try{const res=await fetch(api+'/api/agent',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign(inputs(),{code:$('code').value}))});const j=await res.json();
+  if(!res.ok){msg(j.error||('The server answered '+res.status));$('trace').innerHTML='';return}
+  if(j.error)msg('The agent failed ('+j.error+'), so this is the result without it.');
+  $('trace').innerHTML=(j.trace||[]).map(t=>'<li>'+esc(t.note)+'</li>').join('');paint(j.result,modeText(j.result,j.model))}
+ catch(e){msg('Could not reach the backend: '+e.message);$('trace').innerHTML=''}finally{b.disabled=false}};
+fill();paint(local());ping();
+</script></div></body></html>

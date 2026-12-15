@@ -1,0 +1,30 @@
+SERVICES AGREEMENT: EXHIBITS B AND C (EXCERPT)
+Between Harbor Lane Foods, Inc. ("Employer") and Tallgrass Motion, Inc. ("Vendor"). Effective July 1, 2025.
+
+EXHIBIT B. FEES
+
+B.1 Program Fees. Employer shall pay Vendor $6.40 per Eligible Employee per month (PEPM), billed monthly on the eligibility file in effect on the first day of each month.
+
+B.2 No Other Fees. Vendor shall not bill Employer or members for enrollment, devices, coaching sessions or reporting.
+
+EXHIBIT C. PERFORMANCE GUARANTEES
+
+C.1 Definitions.
+(a) "Eligible Member" means an employee, spouse or dependent enrolled in Employer's medical plan on the first day of a month. "Eligible Employee" means an Eligible Member who is the employee.
+(b) "Baseline Period" means July 1, 2024 through June 30, 2025. "Measurement Period" means July 1, 2025 through June 30, 2026.
+(c) "MSK Claims" means medical claims with a primary diagnosis in the musculoskeletal category, incurred during a period and paid within three (3) months after the end of that period.
+(d) "Engaged Participant" means an Eligible Member who enrolls in the Program during the Measurement Period and completes at least four (4) exercise sessions within sixty (60) days of enrollment.
+(e) "MSK Surgery" means a spinal fusion, knee replacement, hip replacement, knee arthroscopy or shoulder repair.
+(f) "High-Cost Claimant" means a member whose MSK Claims exceed $75,000 in either the Baseline Period or the Measurement Period. High-Cost Claimants are excluded from the measurement in Section C.4.
+
+C.2 Engagement Guarantee. Vendor guarantees that the number of Engaged Participants will equal at least five percent (5%) of the average number of Eligible Members during the Measurement Period. Twenty percent (20%) of the Fees at Risk apply to this guarantee.
+
+C.3 Surgery Reduction Guarantee. Vendor guarantees that the rate of MSK Surgery per 1,000 Engaged Participants, counting surgeries on or after each participant's enrollment date during the Measurement Period, will be at least twenty-five percent (25%) lower than the rate of MSK Surgery per 1,000 members with an MSK Claim in the Baseline Period. Thirty percent (30%) of the Fees at Risk apply to this guarantee.
+
+C.4 Savings Guarantee. Vendor guarantees Net Savings of at least two times (2.0x) the Program Fees paid for the Measurement Period. Net Savings means the Engaged Participants' MSK Claims per member per month in the Baseline Period, increased by a trend factor of five percent (5%), minus their MSK Claims per member per month in the Measurement Period beginning with the first full calendar month after enrollment, multiplied by those participant months. Forty percent (40%) of the Fees at Risk apply to this guarantee.
+
+C.5 Member Satisfaction Guarantee. Vendor guarantees a Net Promoter Score of at least 50 among Engaged Participants, measured by Vendor's survey with at least 100 responses. Ten percent (10%) of the Fees at Risk apply to this guarantee.
+
+C.6 Fees at Risk. Vendor places twenty percent (20%) of the Program Fees paid for the Measurement Period at risk. For each guarantee not met, Vendor shall refund the share of the Fees at Risk stated for that guarantee within sixty (60) days after the Annual Reconciliation.
+
+C.7 Reconciliation. Vendor shall deliver an Annual Reconciliation within one hundred twenty (120) days after the end of the claims runout. All measurements shall use Employer's claims and eligibility data, not member self-reported outcomes. Employer may dispute the Annual Reconciliation by written notice within ninety (90) days after receiving it.
